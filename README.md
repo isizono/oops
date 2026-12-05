@@ -124,7 +124,7 @@ To turn oops off for one shell, start it with `OOPS_DISABLE=1` (for example `OOP
 | `oops doctor` | Diagnose recording, hooks, clipboard, config and log size |
 | `oops pause` / `oops resume` | Stop and restart recording. While paused, nothing is written to disk |
 | `oops status` | Print `recording`, `paused` or `off` on one line, for scripts and prompts |
-| `oops clear` / `oops clear --all` | Delete the logs of closed tabs; `--all` also empties this tab's log |
+| `oops clear` / `oops clear --all` / `oops clear --dry-run` | Delete the logs of closed tabs; `--all` also empties this tab's log; `--dry-run` prints what would be removed and deletes nothing |
 | `oops record -- <shell>` | Internal: runs a shell under the recorder. The snippet calls this |
 | `oops --version`, `oops --help` | Version and usage |
 

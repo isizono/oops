@@ -51,7 +51,7 @@ module Oops
         pick = false
         parser = OptionParser.new do |o|
           o.banner = "Usage: oops [N | err | pick | grep TEXT] [-n N] [options]\n       " \
-                     "oops init <shell> | pause | resume | status | clear [--all] | doctor"
+                     "oops init <shell> | pause | resume | status | clear [--all] [--dry-run] | doctor"
           o.on("-n N", "Copy the last N commands (with err, last N failures; " \
                        "with grep, last N matches; with pick, list N)") do |v|
             raise UsageError, COUNT_REPEATED if count
@@ -308,17 +308,25 @@ module Oops
         word == "recording" ? 0 : 1
       end
 
-      # `oops clear [--all]`: deletes the logs of closed tabs; with --all, also
-      # empties this tab's log. Logs of other open tabs are never touched.
+      # `oops clear [--all] [--dry-run]`: deletes the logs of closed tabs; with
+      # --all, also empties this tab's log. --dry-run prints what would be
+      # removed and deletes nothing. Logs of other open tabs are never touched.
       def clear(args)
-        raise UsageError, "usage: oops clear [--all]" unless args.empty? || args == ["--all"]
+        unknown = args - %w[--all --dry-run]
+        raise UsageError, "usage: oops clear [--all] [--dry-run]" unless unknown.empty? && args.uniq.size == args.size
 
-        log = recording_log if args == ["--all"]
+        log = recording_log if args.include?("--all")
+        dry_run = args.include?("--dry-run")
         begin
-          removed = SessionLog.clear!(Paths.sessions_dir(env: env))
-          stdout.puts "removed #{removed} #{removed == 1 ? 'log' : 'logs'} of closed tabs"
+          dir = Paths.sessions_dir(env: env)
+          removed = dry_run ? SessionLog.closed_logs(dir).size : SessionLog.clear!(dir)
+          stdout.puts "#{dry_run ? 'would remove' : 'removed'} #{count_noun(removed, 'log')} of closed tabs"
           return 0 unless log
 
+          if dry_run
+            stdout.puts "would empty this tab's log"
+            return 0
+          end
           log.empty!
         rescue SystemCallError => e
           raise Failure, "could not delete the logs: #{e.message}"

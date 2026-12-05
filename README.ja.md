@@ -124,7 +124,7 @@ oops init fish | source
 | `oops doctor` | 記録・フック・クリップボード・設定・ログサイズを診断する |
 | `oops pause` / `oops resume` | 記録を止める／再開する。停止中は何もディスクに書かれない |
 | `oops status` | `recording`・`paused`・`off` のどれかを 1 行で出力する（スクリプトやプロンプト向け） |
-| `oops clear` / `oops clear --all` | 閉じたタブのログを削除する。`--all` を付けると、今のタブのログも空にする |
+| `oops clear` / `oops clear --all` / `oops clear --dry-run` | 閉じたタブのログを削除する。`--all` を付けると、今のタブのログも空にする。`--dry-run` は消す予定のものを表示するだけで、何も消さない |
 | `oops record -- <shell>` | 内部用: 記録用プログラムの下でシェルを起動する。スニペットが呼び出す |
 | `oops --version`, `oops --help` | バージョンと使い方 |
 

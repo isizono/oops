@@ -301,6 +301,23 @@ class SessionLogTest < Minitest::Test
     assert_equal 0, Oops::SessionLog.clear!("/nonexistent/oops/sessions")
   end
 
+  def test_closed_logs_lists_every_dead_session_and_leaves_them
+    Dir.mktmpdir do |d|
+      %w[20260101-000000-1 20260102-000000-2 20260103-000000-3].each { |n| File.write("#{d}/#{n}.jsonl", "x") }
+      File.write("#{d}/20260102-000000-2.jsonl.paused", "")
+      File.write("#{d}/other.jsonl", "x")
+      closed = Oops::SessionLog.closed_logs(d, alive: ->(pid, _) { pid == 3 })
+      assert_equal %w[20260101-000000-1.jsonl 20260102-000000-2.jsonl], closed.map { |l| l[:name] }.sort
+      remaining = %w[20260101-000000-1.jsonl 20260102-000000-2.jsonl
+                     20260102-000000-2.jsonl.paused 20260103-000000-3.jsonl other.jsonl]
+      assert_equal remaining, Dir.children(d).sort
+    end
+  end
+
+  def test_closed_logs_without_a_sessions_dir_is_empty
+    assert_equal [], Oops::SessionLog.closed_logs("/nonexistent/oops/sessions")
+  end
+
   def test_empty_keeps_the_file_and_the_pause_flag
     with_log do |log|
       log.append(rec(1))
@@ -323,8 +340,9 @@ class SessionLogTest < Minitest::Test
         true
       end
       Oops::SessionLog.rotate!(d, max_bytes: 0, alive: alive)
+      Oops::SessionLog.closed_logs(d, alive: alive)
       Oops::SessionLog.clear!(d, alive: alive)
-      assert_equal [[7, written]] * 2, seen
+      assert_equal [[7, written]] * 3, seen
     end
   end
 

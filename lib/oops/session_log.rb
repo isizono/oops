@@ -82,13 +82,19 @@ module Oops
       nil
     end
 
+    # Logs of finished sessions, without deleting them. A missing directory
+    # yields an empty array.
+    def self.closed_logs(dir, alive: method(:session_alive?))
+      list(dir).reject { |log| alive.call(log[:pid], log[:mtime]) }
+    rescue Errno::ENOENT
+      []
+    end
+
     # Deletes the logs of all finished sessions. Returns how many it deleted.
     def self.clear!(dir, alive: method(:session_alive?))
-      dead = list(dir).reject { |log| alive.call(log[:pid], log[:mtime]) }
+      dead = closed_logs(dir, alive: alive)
       dead.each { |log| remove_log(File.join(dir, log[:name])) }
       dead.size
-    rescue Errno::ENOENT
-      0
     end
 
     def self.list(dir)
