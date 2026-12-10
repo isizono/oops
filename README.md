@@ -124,7 +124,7 @@ To turn oops off for one shell, start it with `OOPS_DISABLE=1` (for example `OOP
 | `oops doctor` | Diagnose recording, hooks, clipboard, config and log size |
 | `oops pause` / `oops resume` | Stop and restart recording. While paused, nothing is written to disk |
 | `oops status` | Print `recording`, `paused` or `off` on one line, for scripts and prompts |
-| `oops clear` / `oops clear --all` | Delete the logs of closed tabs; `--all` also empties this tab's log |
+| `oops clear` / `oops clear --all` / `oops clear --dry-run` | Delete the logs of closed tabs; `--all` also empties this tab's log; `--dry-run` prints what would be removed and deletes nothing |
 | `oops record -- <shell>` | Internal: runs a shell under the recorder. The snippet calls this |
 | `oops --version`, `oops --help` | Version and usage |
 
@@ -467,11 +467,11 @@ To try it as your shell does, build and install the gem into the Ruby you are us
 
 ```sh
 gem build oops-cli.gemspec
-gem install ./oops-cli-0.8.2.gem     # the file name follows lib/oops/version.rb
+gem install ./oops-cli-0.9.0.gem     # the file name follows lib/oops/version.rb
 rbenv rehash                         # only with rbenv
 ```
 
-- A gem is installed per Ruby version. If a new tab uses another Ruby than the one you installed into (for example the repository pins 4.0.9, but your global Ruby is 3.3.5), the shell cannot find oops when it starts (bash prints `bash: oops: command not found`, zsh prints `command not found: oops`). Run `gem install` again under that Ruby, e.g. `RBENV_VERSION=3.3.5 gem install ./oops-cli-0.8.2.gem`.
+- A gem is installed per Ruby version. If a new tab uses another Ruby than the one you installed into (for example the repository pins 4.0.9, but your global Ruby is 3.3.5), the shell cannot find oops when it starts (bash prints `bash: oops: command not found`, zsh prints `command not found: oops`). Run `gem install` again under that Ruby, e.g. `RBENV_VERSION=3.3.5 gem install ./oops-cli-0.9.0.gem`.
 - Reinstall after every change. The installed gem is a copy, not a link to your checkout.
 - To remove it: `gem uninstall oops-cli`.
 - Put `eval "$(oops init zsh)"` in your rc file, not just at the prompt: the recorded shell reads the rc file again, and without the line it has no hooks (`oops doctor` shows `hooks: missing`).
@@ -511,6 +511,7 @@ Thanks to everyone who has helped ([emoji key](https://allcontributors.org/docs/
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/jay23606"><img src="https://avatars.githubusercontent.com/u/4602056?v=4&size=80" width="80px" height="80px" alt="Jay"/><br /><sub><b>Jay</b></sub></a><br /><a href="https://github.com/ysb3996-blip/oops/commits?author=jay23606" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Beehtrix"><img src="https://avatars.githubusercontent.com/u/26940511?v=4&size=80" width="80px" height="80px" alt="Beehtrix"/><br /><sub><b>Beehtrix</b></sub></a><br /><a href="https://github.com/ysb3996-blip/oops/commits?author=Beehtrix" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

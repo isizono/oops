@@ -2,10 +2,11 @@
 
 English | [日本語](CHANGELOG.ja.md)
 
-## Unreleased
+## 0.9.0 - 2026-12-07
 
 - Fixed: legacy Notion integration tokens (`secret_` followed by 43 letters and digits) are masked in captured commands and output ([#15](https://github.com/ysb3996-blip/oops/issues/15)).
 - Added: `--all-tabs` searches the commands of every tab, open or closed, not only this one. It works with `oops`, `N`, `-n`, `err`, `pick` and `grep`, in a shell that oops does not record, and while this tab is paused. With `pick`, each line also shows the directory and, for another day, the date.
+- Added: `oops clear --dry-run` prints what would be removed (closed-tab logs; with `--all`, also this tab's log) and deletes nothing ([#88](https://github.com/ysb3996-blip/oops/issues/88)). Contributed by [@Beehtrix](https://github.com/Beehtrix) in [#133](https://github.com/ysb3996-blip/oops/pull/133).
 
 ## 0.8.2 - 2026-11-28
 

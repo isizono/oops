@@ -25,7 +25,7 @@ class CLITest < Minitest::Test
   def test_help_lists_status_time_output_only_and_print
     out = StringIO.new
     assert_equal 0, Oops::CLI.run(["--help"], stdout: out, stderr: StringIO.new)
-    assert_includes out.string, "oops init <shell> | pause | resume | status | clear [--all] | doctor"
+    assert_includes out.string, "oops init <shell> | pause | resume | status | clear [--all] [--dry-run] | doctor"
     assert_includes out.string, "--time"
     assert_includes out.string, "--output-only"
     assert_includes out.string, "-p, --print"
@@ -627,7 +627,58 @@ class CLICopyTest < Minitest::Test
   def test_clear_rejects_other_arguments
     status, _, err = run_clear("--al")
     assert_equal 2, status
-    assert_equal "oops: usage: oops clear [--all]\n", err
+    assert_equal "oops: usage: oops clear [--all] [--dry-run]\n", err
+  end
+
+  def test_clear_rejects_repeated_flags
+    status, _, err = run_clear("--dry-run", "--dry-run")
+    assert_equal 2, status
+    assert_equal "oops: usage: oops clear [--all] [--dry-run]\n", err
+  end
+
+  def test_clear_dry_run_prints_what_would_be_removed_and_deletes_nothing
+    logs = [closed_tab_log, closed_tab_log]
+    open_tab = File.join(sessions_dir, "20260101-000000-#{Process.pid}.jsonl")
+    File.write(open_tab, "x")
+    add("c1", "one\r\n")
+    assert_equal [0, "would remove 2 logs of closed tabs\n", ""], run_clear("--dry-run")
+    logs.each { |l| assert File.exist?(l) }
+    assert File.exist?(open_tab)
+    assert_operator File.size(@session), :>, 0
+  end
+
+  def test_clear_all_dry_run_also_would_empty_this_tabs_log
+    closed = closed_tab_log
+    add("c1", "one\r\n")
+    @log.pause!
+    size = File.size(@session)
+    assert_equal [0, "would remove 1 log of closed tabs\nwould empty this tab's log\n", ""],
+                 run_clear("--all", "--dry-run")
+    assert File.exist?(closed)
+    assert_equal size, File.size(@session)
+    assert @log.paused?
+  end
+
+  def test_clear_dry_run_all_accepts_either_flag_order
+    closed_tab_log
+    add("c1", "one\r\n")
+    assert_equal [0, "would remove 1 log of closed tabs\nwould empty this tab's log\n", ""],
+                 run_clear("--dry-run", "--all")
+  end
+
+  def test_clear_dry_run_with_nothing_to_remove
+    assert_equal [0, "would remove 0 logs of closed tabs\n", ""], run_clear("--dry-run")
+  end
+
+  def test_clear_all_dry_run_when_not_recording_fails_and_removes_nothing
+    log = closed_tab_log
+    status, out, err = run_cli("clear", "--all", "--dry-run",
+                               env: @env.merge("OOPS_SESSION" => nil,
+                                               "XDG_STATE_HOME" => File.join(@dir, "state")))
+    assert_equal 1, status
+    assert_empty out
+    assert_includes err, "not recording in this shell"
+    assert File.exist?(log)
   end
 
   def test_clipboard_true_or_false_in_config_means_auto_detect
