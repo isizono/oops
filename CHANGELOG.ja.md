@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) | 日本語
 
+## Unreleased
+
+- 修正: 旧形式の Notion インテグレーショントークン（`secret_` に続く 43 文字の英数字）を、記録されたコマンドと出力でマスクするようにしました（[#15](https://github.com/ysb3996-blip/oops/issues/15)）。[@NginxL](https://github.com/NginxL) さんによる貢献（[#135](https://github.com/ysb3996-blip/oops/pull/135)）。
+
 ## 0.9.0 - 2026-12-07
 
 - 追加: `--all-tabs` で、このタブだけでなく、開いている・閉じたすべてのタブのコマンドから探せるようにしました。`oops`・`N`・`-n`・`err`・`pick`・`grep` と併用でき、oops が記録していないシェルでも、このタブが一時停止中でも使えます。`pick` では、各行にディレクトリと、今日以外なら日付も出ます。
